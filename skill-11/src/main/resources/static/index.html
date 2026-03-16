@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>React API Integration</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+body{font-family:Arial;margin:40px;background:#f5f7fb;}
+h2{text-align:center;}
+.container{max-width:900px;margin:auto;background:white;padding:20px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1);}
+button{margin:5px;padding:8px 12px;cursor:pointer;}
+table{width:100%;border-collapse:collapse;margin-top:15px;}
+th,td{border:1px solid #ddd;padding:10px;text-align:left;}
+th{background:#007bff;color:white;}
+nav button{background:#28a745;color:white;border:none;}
+</style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+function Dashboard({setPage}){
+return(
+<div className="container">
+<h2>Dashboard</h2>
+<nav>
+<button onClick={()=>setPage("local")}>Local Users</button>
+<button onClick={()=>setPage("apiUsers")}>Users API</button>
+<button onClick={()=>setPage("posts")}>Fake API Posts</button>
+</nav>
+</div>
+)
+}
+
+function LocalUserList(){
+const [users,setUsers]=React.useState([]);
+const [loading,setLoading]=React.useState(true);
+const [error,setError]=React.useState(null);
+
+React.useEffect(()=>{
+fetch("/public/users.json")
+.then(res=>res.json())
+.then(data=>{setUsers(data);setLoading(false);})
+.catch(err=>{setError("Error loading users");setLoading(false);})
+},[]);
+
+if(loading) return <p>Loading...</p>;
+if(error) return <p>{error}</p>;
+
+return(
+<div className="container">
+<h2>Local Users</h2>
+<table>
+<thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+<tbody>
+{users.map(u=>(
+<tr key={u.id}>
+<td>{u.name}</td>
+<td>{u.email}</td>
+<td>{u.phone}</td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
+)
+}
+
+function UserList(){
+const [users,setUsers]=React.useState([]);
+const [loading,setLoading]=React.useState(true);
+const [error,setError]=React.useState(null);
+
+React.useEffect(()=>{
+fetch("https://jsonplaceholder.typicode.com/users")
+.then(res=>res.json())
+.then(data=>{setUsers(data);setLoading(false);})
+.catch(err=>{setError("Error fetching API");setLoading(false);})
+},[]);
+
+if(loading) return <p>Loading...</p>;
+if(error) return <p>{error}</p>;
+
+return(
+<div className="container">
+<h2>Users API</h2>
+<table>
+<thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+<tbody>
+{users.map(u=>(
+<tr key={u.id}>
+<td>{u.name}</td>
+<td>{u.email}</td>
+<td>{u.phone}</td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
+)
+}
+
+function FakePostList(){
+const [posts,setPosts]=React.useState([]);
+const [filter,setFilter]=React.useState("all");
+
+const loadPosts=()=>{
+axios.get("https://dummyjson.com/posts")
+.then(res=>{setPosts(res.data.posts);})
+}
+
+React.useEffect(()=>{loadPosts();},[]);
+
+const filteredPosts = filter==="all" ? posts : posts.filter(p=>p.userId==filter);
+
+return(
+<div className="container">
+<h2>Fake API Posts</h2>
+
+<button onClick={loadPosts}>Refresh</button>
+
+<select onChange={(e)=>setFilter(e.target.value)}>
+<option value="all">All Users</option>
+<option value="1">User 1</option>
+<option value="2">User 2</option>
+<option value="3">User 3</option>
+</select>
+
+{filteredPosts.map(p=>(
+<div key={p.id} style={{border:"1px solid #ddd",padding:"10px",margin:"10px 0"}}>
+<h4>{p.title}</h4>
+<p>{p.body}</p>
+</div>
+))}
+
+</div>
+)
+}
+
+function App(){
+const [page,setPage]=React.useState("home");
+
+return(
+<div>
+<Dashboard setPage={setPage}/>
+{page==="local" && <LocalUserList/>}
+{page==="apiUsers" && <UserList/>}
+{page==="posts" && <FakePostList/>}
+</div>
+)
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+</script>
+
+</body>
+</html>

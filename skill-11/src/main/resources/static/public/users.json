@@ -1,0 +1,9 @@
+
+[
+  {"id":1,"name":"Santosh","email":"santosh@email.com","phone":"9876543210"},
+  {"id":2,"name":"Rahul","email":"rahul@email.com","phone":"9123456780"},
+  {"id":3,"name":"Anita","email":"anita@email.com","phone":"9988776655"},
+  {"id":4,"name":"Kiran","email":"kiran@email.com","phone":"9001122334"},
+  {"id":5,"name":"Meena","email":"meena@email.com","phone":"9554433221"},
+  {"id":6,"name":"Arjun","email":"arjun@email.com","phone":"9112233445"}
+]
